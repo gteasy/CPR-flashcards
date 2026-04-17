@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CPR Cards">
+<meta name="theme-color" content="#1a1814">
+<title>CPR Flashcards</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f2ec;
+    --bg2: #edeae1;
+    --bg3: #e4e0d5;
+    --card-bg: #faf8f4;
+    --card-border: rgba(60,50,30,0.18);
+    --text: #1a1814;
+    --text2: #5a5040;
+    --text3: #9a8e7a;
+    --accent: #2c4a2e;
+    --accent2: #5c3a1e;
+    --green: #2c6e35;
+    --green-bg: #eaf3e8;
+    --red: #8b2020;
+    --red-bg: #f5eaea;
+    --gold: #b8860b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1814;
+      --bg2: #222018;
+      --bg3: #2a2820;
+      --card-bg: #242018;
+      --card-border: rgba(200,180,140,0.15);
+      --text: #e8e0d0;
+      --text2: #a89880;
+      --text3: #706050;
+      --accent: #8aba8e;
+      --accent2: #c8946a;
+      --green: #6abf72;
+      --green-bg: #1a2e1c;
+      --red: #c87070;
+      --red-bg: #2e1a1a;
+      --gold: #d4a82a;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); }
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    height: -webkit-fill-available;
+    overscroll-behavior: none;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--card-border);
+    padding: env(safe-area-inset-top, 12px) 16px 12px;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 18px;
+    font-weight: 400;
+    text-align: center;
+    letter-spacing: 0.01em;
+    margin-bottom: 10px;
+  }
+  .header-sub {
+    font-size: 10px;
+    text-align: center;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .controls {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  select {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 12px;
+    padding: 5px 8px;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text);
+    flex: 1;
+    min-width: 100px;
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 24px;
+  }
+  .mode-toggle {
+    display: flex;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mode-btn {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 11px;
+    padding: 5px 9px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    white-space: nowrap;
+    border-right: 1px solid var(--card-border);
+  }
+  .mode-btn:last-child { border-right: none; }
+  .mode-btn.active { background: var(--bg3); color: var(--text); font-weight: 500; }
+  .btn-sm {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ── Progress ── */
+  .progress-wrap {
+    height: 2px;
+    background: var(--bg3);
+    flex-shrink: 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--text3);
+    transition: width 0.3s ease;
+  }
+
+  /* ── Stats ── */
+  .stats-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    padding: 8px 16px 6px;
+    flex-shrink: 0;
+    background: var(--bg);
+  }
+  .stat-pill {
+    font-size: 11px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--card-border);
+    color: var(--text2);
+  }
+
+  /* ── Main area ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 16px 8px;
+    overflow: hidden;
+  }
+
+  /* ── Card ── */
+  .card-wrap {
+    flex: 1;
+    perspective: 1200px;
+    cursor: pointer;
+    max-height: 380px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .card-inner {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card-back { transform: rotateY(180deg); }
+  .card-tag {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .card-q {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(14px, 4vw, 18px);
+    font-weight: 400;
+    line-height: 1.5;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 2px;
+  }
+  .card-hint {
+    font-size: 11px;
+    color: var(--text3);
+    text-align: center;
+    margin-top: 12px;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+  .card-a {
+    font-size: clamp(12px, 3.5vw, 14px);
+    line-height: 1.7;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cpr-ref {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .cpr-topic {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .cpr-question {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.6;
+    border-top: 1px solid var(--card-border);
+    padding-top: 10px;
+    margin-top: 4px;
+  }
+
+  /* ── Result buttons ── */
+  .result-row {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-bottom: 4px;
+  }
+  .btn-correct, .btn-wrong {
+    flex: 1;
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 15px;
+    padding: 14px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: opacity 0.15s;
+  }
+  .btn-correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+  .btn-wrong   { background: var(--red-bg);   border-color: var(--red);   color: var(--red);   }
+  .btn-correct:active, .btn-wrong:active { opacity: 0.7; transform: scale(0.98); }
+
+  /* ── Safe area bottom ── */
+  .bottom-safe {
+    height: env(safe-area-inset-bottom, 0px);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  /* ── Done screen ── */
+  .done-screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    text-align: center;
+    background: var(--bg);
+  }
+  .done-screen h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 12px;
+  }
+  .done-pct {
+    font-size: 52px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .done-msg { color: var(--text2); font-size: 14px; line-height: 1.6; margin-bottom: 28px; max-width: 280px; }
+  .btn-restart {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 15px;
+    padding: 13px 36px;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    background: var(--bg2);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* scrollbar styling */
+  .card-q::-webkit-scrollbar, .card-a::-webkit-scrollbar { width: 3px; }
+  .card-q::-webkit-scrollbar-thumb, .card-a::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Civil Procedure Rules</div>
+  <div class="header-sub">England &amp; Wales — Flashcard Practice</div>
+  <div class="controls">
+    <select id="part-filter"><option value="all">All parts</option></select>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="mode-rule">Rule→CPR</button>
+      <button class="mode-btn" id="mode-cpr">CPR→Rule</button>
+      <button class="mode-btn" id="mode-mixed">Mixed</button>
+    </div>
+    <button class="btn-sm" id="shuffle-btn">Shuffle</button>
+  </div>
+</div>
+
+<div class="progress-wrap"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+<div class="stats-row">
+  <span class="stat-pill" id="stat-pos">Card 1 of 0</span>
+  <span class="stat-pill" id="stat-correct" style="color:var(--green)">0 ✓</span>
+  <span class="stat-pill" id="stat-wrong" style="color:var(--red)">0 ✗</span>
+</div>
+
+<div class="main" id="main-area">
+  <div class="card-wrap" id="card-wrap">
+    <div class="card-inner" id="card-inner">
+      <div class="card-face card-front">
+        <div class="card-tag" id="front-tag"></div>
+        <div class="card-q" id="front-content"></div>
+        <div class="card-hint">Tap card to reveal answer</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-tag" id="back-tag"></div>
+        <div class="card-a" id="back-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-row" id="result-row" style="display:none;">
+    <button class="btn-wrong" id="btn-wrong">✗ Missed it</button>
+    <button class="btn-correct" id="btn-correct">✓ Got it</button>
+  </div>
+</div>
+
+<div class="done-screen" id="done-screen" style="display:none;">
+  <h2>Round complete</h2>
+  <div class="done-pct" id="done-pct">0%</div>
+  <p class="done-msg" id="done-msg"></p>
+  <button class="btn-restart" id="done-restart">Start again</button>
+</div>
+
+<div class="bottom-safe"></div>
+
+<script>
+const ALL_CARDS = [
+  {part:"CPR 1",topic:"Overriding objective",q:"What is the overriding objective of the CPR?",a:"To enable the court to deal with cases justly and at proportionate cost. This includes ensuring parties are on an equal footing, saving expense, dealing with cases proportionately (value/complexity), ensuring expedition and fairness, and allotting an appropriate share of court resources."},
+  {part:"CPR 1",topic:"Duty to further overriding objective",q:"What duty do the parties have in relation to the overriding objective?",a:"The parties are required to help the court further the overriding objective (CPR 1.3). The court must seek to give effect to it when exercising any power or interpreting any Rule."},
+  {part:"CPR 1",topic:"Active case management",q:"What does 'active case management' by the court include under CPR 1.4?",a:"Encouraging cooperation, identifying issues early, deciding promptly which issues need full investigation and in what order, encouraging ADR, helping parties settle, fixing timetables, and making use of technology."},
+  {part:"CPR 2",topic:"Computation of time",q:"How are time limits computed when a period is expressed in days under CPR 2.8?",a:"Clear days are counted, excluding the day of the trigger event and the deadline day itself. If the last day falls on a day the court office is closed, the act is in time if done on the next day the office is open."},
+  {part:"CPR 2",topic:"Court office hours",q:"When are court offices generally open?",a:"Every day except Saturdays, Sundays, bank holidays, Christmas Eve and Good Friday, unless the court orders otherwise (CPR 2.8 and PD 2A)."},
+  {part:"CPR 3",topic:"General case management powers",q:"What is the court's power to extend or shorten time under CPR 3.1(2)(a)?",a:"The court may extend or shorten the time for compliance with any rule, PD or court order, even after the time has expired. It may do so on application or of its own initiative."},
+  {part:"CPR 3",topic:"Relief from sanctions — Denton test",q:"What is the three-stage test for relief from sanctions following Denton v TH White?",a:"Stage 1: assess seriousness and significance of the breach. Stage 2: consider why the default occurred. Stage 3: evaluate all circumstances, giving particular weight to (a) the need for efficient/proportionate litigation and (b) the need to enforce compliance with rules and orders (CPR 3.9)."},
+  {part:"CPR 3",topic:"Striking out",q:"On what grounds may the court strike out a statement of case under CPR 3.4?",a:"(a) It discloses no reasonable grounds for bringing or defending the claim; (b) it is an abuse of process or likely to obstruct the just disposal of proceedings; or (c) there has been a failure to comply with a rule, PD or court order."},
+  {part:"CPR 3",topic:"Unless orders",q:"What is an 'unless order' and what follows from non-compliance?",a:"An order specifying that unless a party complies with a step by a given time, their claim or defence will be struck out (or another sanction applied) automatically, without further order (CPR 3.1(3))."},
+  {part:"CPR 3",topic:"Summary assessment of costs",q:"When does the court carry out a summary assessment of costs?",a:"At the conclusion of any hearing lasting not more than one day, or at an interim hearing. A schedule of costs must be filed 24 hours before the hearing. The paying party's absence does not prevent summary assessment (PD 44)."},
+  {part:"CPR 3",topic:"Costs capping",q:"What is a costs capping order under CPR 3.19?",a:"An order limiting the amount of future costs (including disbursements) that a party may recover. The court must be satisfied that without the order costs would be disproportionately incurred. Used mainly to protect against disproportionate expenditure."},
+  {part:"CPR 5",topic:"Access to court documents",q:"Who may obtain a copy of a statement of case filed at court?",a:"A party may obtain any filed document. A non-party may obtain a copy of a claim form or judgment only, unless the court gives permission (CPR 5.4B–5.4C)."},
+  {part:"CPR 6",topic:"Permitted methods of service",q:"What are the permitted methods of service of documents under CPR 6.3?",a:"Personal service; first class post or document exchange; leaving it at the specified address; fax or other electronic means (if agreed or permitted); and any method authorised by the court."},
+  {part:"CPR 6",topic:"Deemed date of service — post",q:"When is a document served by first-class post deemed to have been served?",a:"The second business day after it was posted (CPR 6.26 / PD 6A)."},
+  {part:"CPR 6",topic:"Deemed date of service — email/fax",q:"When is a document served by email or fax deemed to have been served?",a:"If transmitted on a business day before 4:30pm, on that day. Otherwise on the next business day (PD 6A para 4.1)."},
+  {part:"CPR 6",topic:"Service on a company",q:"How is personal service effected on a company under CPR 6.5?",a:"By leaving the claim form with a person holding a senior position at the company's principal office or registered office — a director, secretary, chief executive, manager or other officer."},
+  {part:"CPR 6",topic:"Validity of claim form",q:"For how long is a claim form valid for service?",a:"Four months from the date of issue if to be served within the jurisdiction; six months if to be served outside the jurisdiction (CPR 7.5). The court may extend validity under CPR 7.6."},
+  {part:"CPR 6",topic:"Service out of jurisdiction",q:"When does a claimant need permission to serve out of the jurisdiction?",a:"Where none of the CPR PD 6B gateways applies, permission is required. Even where a gateway applies, the claimant must show a good arguable case on the gateway, a serious issue to be tried, and that England/Wales is the proper place (CPR 6.36–6.37)."},
+  {part:"CPR 6",topic:"Contractual service of process",q:"Can parties agree by contract how service of process is to be effected?",a:"Yes. Where a contract specifies a method of service of proceedings, service in accordance with that method is good service under CPR 6.11, provided it is one of the permitted methods or the court gives permission."},
+  {part:"CPR 7",topic:"Commencement of proceedings",q:"How are most civil claims commenced under Part 7?",a:"By issuing a claim form. Proceedings are commenced on the date the court seals/issues the claim form (CPR 7.2). For limitation purposes, the claim is 'brought' on the date of issue, not service."},
+  {part:"CPR 7",topic:"Particulars of claim — service",q:"When must particulars of claim be served under CPR 7.4?",a:"Either with the claim form, or within 14 days of service of the claim form — but within the period of validity in any event. The defendant's time to respond runs from service of the particulars of claim."},
+  {part:"CPR 9",topic:"Acknowledgment of service — time limit",q:"What is the time limit for a defendant to file an acknowledgment of service?",a:"14 days after service of the particulars of claim (whether served with or after the claim form) (CPR 10.3). Filing an acknowledgment extends the time to file a defence to 28 days from service of the particulars."},
+  {part:"CPR 9",topic:"Effect of acknowledgment of service",q:"What is the practical effect of filing an acknowledgment of service?",a:"It extends the time to file a defence (to 28 days from service of particulars) and prevents default judgment being entered. It also requires the defendant to indicate whether they intend to contest the claim or dispute jurisdiction (CPR 9.2, 10.3, 11)."},
+  {part:"CPR 10",topic:"Defence — time limit",q:"What is the time limit for filing a defence?",a:"14 days from service of the particulars of claim, or 28 days if an acknowledgment of service has been filed. The parties may agree a single further extension of up to 28 days by written agreement without a court order (CPR 15.5)."},
+  {part:"CPR 11",topic:"Disputing jurisdiction",q:"What must a defendant do to dispute the court's jurisdiction, and by when?",a:"File an acknowledgment of service indicating intent to contest jurisdiction, then apply under CPR 11 within 14 days of that acknowledgment. Non-compliance constitutes submission to jurisdiction (CPR 11.1–11.5)."},
+  {part:"CPR 12",topic:"Default judgment — when available",q:"When may a claimant obtain default judgment?",a:"Where the defendant has not filed an acknowledgment of service or a defence within the required period, and the time for doing so has expired (CPR 12.3). Certain claim types are excluded (e.g. mortgage possession, provisional damages, claims against the Crown)."},
+  {part:"CPR 12",topic:"Default judgment — procedure",q:"How is default judgment obtained for a specified sum of money?",a:"By filing a request (Form N205A/N225) rather than by application, provided no acknowledgment or defence has been filed in time and the conditions in CPR 12.3 are met. A court officer may enter judgment without a hearing."},
+  {part:"CPR 13",topic:"Setting aside — mandatory",q:"When must the court set aside a default judgment?",a:"Where the judgment was wrongly entered — for example because it was entered before the time for acknowledgment or defence had expired, or because the conditions for default judgment were not met (CPR 13.2)."},
+  {part:"CPR 13",topic:"Setting aside — discretionary",q:"What is the test for discretionary setting aside of a default judgment under CPR 13.3?",a:"The court may set aside if: (a) the defendant has a real prospect of successfully defending; or (b) there is some other good reason to set aside or vary. The promptness of the application is a relevant factor but not determinative."},
+  {part:"CPR 14",topic:"Admissions — money claims",q:"What happens when a defendant admits the whole of a money claim under CPR 14?",a:"The claimant may apply for (or request) judgment on the admission for the amount admitted plus costs. If the admission is partial, the court has discretion on how to proceed with the balance (CPR 14.3–14.6)."},
+  {part:"CPR 14",topic:"Withdrawing an admission",q:"When may a party withdraw an admission made under CPR 14?",a:"With the consent of all parties, or with the court's permission (CPR 14.1(5)). The court will consider the reason for withdrawal, prejudice to the other party, and the strength of the grounds for withdrawal."},
+  {part:"CPR 15",topic:"Reply to defence",q:"Must a claimant file a reply to a defence?",a:"No. A reply is optional (CPR 15.8). Failure to reply does not mean the claimant admits matters in the defence. If a reply is filed, it must be served with the directions questionnaire."},
+  {part:"CPR 16",topic:"Particulars of claim — contents",q:"What must particulars of claim contain under CPR 16.4?",a:"A concise statement of facts relied on; any interest claim (with basis and rate); details of any provisional or exemplary/aggravated damages claimed; and full particulars of any specific wrongdoing alleged (e.g. fraud, negligence) as required by PD 16."},
+  {part:"CPR 16",topic:"Defence — contents",q:"What must a defence contain under CPR 16.5?",a:"For each allegation: a clear statement of whether it is admitted, denied (with reasons and the defendant's version), or not admitted. Failure to deal with an allegation may be taken as admission. Limitation defences must be expressly stated."},
+  {part:"CPR 16",topic:"Interest claims",q:"On what bases can a claimant claim interest in their particulars of claim?",a:"Under a contractual right; under s.35A Senior Courts Act 1981 (or s.69 County Courts Act 1984); or under the Late Payment of Commercial Debts Act 1998. The rate and period must be specified (CPR 16.4(2))."},
+  {part:"CPR 17",topic:"Amendments — without permission",q:"When may a party amend a statement of case without the court's permission?",a:"Once, before the period for responding to the document has expired, or (if no response required) before the case management conference (CPR 17.1(1)). After that, permission is required."},
+  {part:"CPR 17",topic:"Amendments — after limitation",q:"When may the court allow a late amendment introducing a new cause of action after the limitation period?",a:"Only if the new cause of action arises out of the same facts or substantially the same facts as an existing claim (s.35 Limitation Act 1980; CPR 17.4). The court has no power to allow an entirely new and different claim."},
+  {part:"CPR 18",topic:"Further information",q:"What is a request for further information under CPR 18 and when is it appropriate?",a:"A request for clarification of, or further information about, any matter in a statement of case or other served document, where reasonably necessary for the requesting party to understand the case it must meet. The court may order a response (CPR 18.1 and PD 18)."},
+  {part:"CPR 19",topic:"Adding parties — after limitation",q:"What is the test for substituting a party after the limitation period under CPR 19.6?",a:"The court may substitute a new party where it is desirable, the limitation period was current when proceedings commenced, and the mistake was genuine (not misleading) or the original party has died or been dissolved (CPR 19.6; s.35 Limitation Act 1980)."},
+  {part:"CPR 19",topic:"Group litigation orders",q:"What is a Group Litigation Order (GLO) under CPR 19.21?",a:"An order providing for the case management of claims which give rise to common or related issues of fact or law. Claims are entered on a group register. Lead cases may be tried first. The court's findings bind all parties on the register unless the court orders otherwise."},
+  {part:"CPR 19",topic:"Representative parties",q:"When may a representative action be brought under CPR 19.8?",a:"Where more than one person has the same interest in a claim, the claim may be begun by or against one or more as representatives of the others. The represented persons are bound by any judgment unless the court orders otherwise."},
+  {part:"CPR 20",topic:"Part 20 claims — types",q:"What types of claim are classified as 'Part 20 claims'?",a:"Counterclaims by a defendant against the claimant; third party claims by a defendant against any person not already a party; and claims between co-defendants or other Part 20 defendants (CPR 20.2)."},
+  {part:"CPR 20",topic:"Counterclaim — permission",q:"When does a defendant need court permission to make a counterclaim?",a:"Permission is required if the counterclaim is made after the defendant has filed a defence (CPR 20.4(2)). A counterclaim made at the same time as, or before, the defence does not require permission."},
+  {part:"CPR 20",topic:"Third party proceedings",q:"What must a defendant do to bring a Part 20 claim against a non-party?",a:"File the Part 20 claim form and serve it on the Part 20 defendant. No permission is needed if issued before or at the same time as the defence; permission is required afterwards (CPR 20.7)."},
+  {part:"CPR 22",topic:"Statements of truth",q:"What is the effect of a statement of truth, and what follows from a false one?",a:"It verifies that the maker believes the facts in the document are true (CPR 22.1). Proceedings for contempt of court may be brought against anyone who makes a false statement without an honest belief in its truth (CPR 32.14)."},
+  {part:"CPR 23",topic:"Applications — general requirements",q:"What are the general requirements for making an application under CPR 23?",a:"By application notice (N244) stating the order sought and briefly why. Generally three clear days' notice to the respondent is required. Without-notice applications require specific justification (urgency or that notice would defeat the purpose) (CPR 23.4–23.7)."},
+  {part:"CPR 23",topic:"Without-notice applications",q:"On what basis may an application be made without notice under CPR 23.9?",a:"Where there is exceptional urgency; where giving notice would defeat the purpose of the order (e.g. a freezing injunction); or where the overriding objective so requires. The applicant has a duty of full and frank disclosure. The respondent may apply to set aside."},
+  {part:"CPR 24",topic:"Summary judgment — test",q:"What is the test for summary judgment under CPR 24.2?",a:"The court may give summary judgment if the claim or defence has no real prospect of succeeding and there is no other compelling reason for trial. 'Real prospect' means realistic (not fanciful). Either party may apply; the court may also act on its own initiative."},
+  {part:"CPR 24",topic:"Summary judgment — conditional orders",q:"What is a conditional order in the context of summary judgment?",a:"Where the court is not satisfied that summary judgment should be given but considers the defence improbable, it may make a conditional order requiring the defendant to pay money into court or take a specified step — failing which the claim or defence will be struck out (CPR 24.6 and PD 24 para 4)."},
+  {part:"CPR 25",topic:"Interim injunctions — American Cyanamid",q:"What is the American Cyanamid test for an interim injunction?",a:"(1) Is there a serious question to be tried? (2) Would damages be an adequate remedy for the applicant if refused? (3) Would damages under the cross-undertaking adequately compensate the respondent if granted? (4) If still in doubt, the balance of convenience and status quo. (American Cyanamid [1975] AC 396.)"},
+  {part:"CPR 25",topic:"Freezing injunctions",q:"What must a claimant demonstrate to obtain a freezing injunction?",a:"(1) A good arguable case on the merits; (2) the defendant has assets within (or outside) the jurisdiction; (3) a real risk the defendant will dissipate those assets to frustrate judgment; (4) the balance of convenience favours the order; and (5) a cross-undertaking in damages (CPR 25.1(1)(f) and PD 25A)."},
+  {part:"CPR 25",topic:"Search orders",q:"What is a search order and what safeguards apply?",a:"An order requiring a respondent to permit entry to their premises to search for, inspect or seize documents/property. Made without notice. Safeguards include: a supervising solicitor; time for the respondent to seek legal advice; and strict requirements in PD 25A (formerly Anton Piller orders)."},
+  {part:"CPR 25",topic:"Security for costs",q:"When may the court order a claimant to provide security for costs under CPR 25.13?",a:"If (a) it is just to do so, and (b) one of the conditions is met — e.g. the claimant is ordinarily resident outside the UK; a company and there is reason to believe it cannot pay; or the claimant has deliberately concealed their address."},
+  {part:"CPR 25",topic:"Interim payments",q:"On what grounds may the court order an interim payment under CPR 25.7?",a:"(a) The defendant has admitted liability; (b) judgment has been given for damages to be assessed; or (c) if the action proceeds to trial, the claimant will obtain judgment for a substantial sum and the defendant is insured, a public body, or judgment has already been given in the claimant's favour."},
+  {part:"CPR 26",topic:"Allocation tracks",q:"What are the four allocation tracks and their general financial thresholds?",a:"Small claims (up to £10,000); fast track (£10,001–£25,000, trial up to 1 day); intermediate track (£25,001–£100,000, introduced October 2023); and multi-track (over £100,000 or complex cases regardless of value) (CPR 26.6)."},
+  {part:"CPR 26",topic:"Directions questionnaire",q:"What is a directions questionnaire (DQ) and when must it be filed?",a:"A form (N180 for small claims, N181 for fast/multi-track) providing information to enable allocation and directions. It must be filed by the date specified in the Notice of Proposed Allocation, typically 28 days after service of the defence (CPR 26.3)."},
+  {part:"CPR 26",topic:"Reallocation",q:"Can the court reallocate a case to a different track after initial allocation?",a:"Yes. The court may reallocate at any time if circumstances change — for example if the value of the claim changes, or the case proves more or less complex than originally assessed (CPR 26.10)."},
+  {part:"CPR 27",topic:"Small claims — costs rule",q:"What is the general rule as to costs recoverable on the small claims track?",a:"Legal representation costs are generally not recoverable. Recoverable items are limited to fixed costs on issue, court fees, expert costs (up to £750 per expert), loss of earnings, and travel expenses (CPR 27.14)."},
+  {part:"CPR 27",topic:"Small claims — hearing procedure",q:"What is the procedure at a small claims track hearing?",a:"The court may adopt any method of proceeding it considers fair; hearings are informal and rules of evidence are relaxed. The judge gives short reasons. Legal representatives may appear but their costs are not recoverable (CPR 27.8 and PD 27)."},
+  {part:"CPR 28",topic:"Fast track — timetable",q:"What is the standard timetable on the fast track?",a:"Directions typically fix: disclosure (4 weeks); witness statements (10 weeks); expert reports (14 weeks); pre-trial checklists (20 weeks); trial (30 weeks from allocation). Trials are listed for one day (CPR 28.2 and PD 28)."},
+  {part:"CPR 28",topic:"Fast track — trial costs",q:"What fixed costs are recoverable for a fast track trial under CPR 45?",a:"Fixed advocacy costs depending on claim value: up to £3,000 (£485); £3,001–£10,000 (£690); £10,001–£15,000 (£1,035); over £15,000 (£1,650). These are maximum figures and may be reduced (CPR 45.37–45.40)."},
+  {part:"CPR 29",topic:"Multi-track — CMC",q:"What is a case management conference (CMC) and what happens at it?",a:"A hearing on the multi-track at which the court reviews progress, gives directions for disclosure, evidence and trial preparation, and fixes a trial date or window. At or before the CMC, costs budgets (Precedent H) are considered (CPR 29.4–29.5)."},
+  {part:"CPR 29",topic:"Costs management orders",q:"What is a costs management order (CMO) under CPR 3.15?",a:"An order by which the court approves or revises a party's costs budget. Once made, the court will not depart from the approved budget unless there has been a significant development justifying revision. Costs exceeding the budget without revision may be disallowed on assessment."},
+  {part:"CPR 29",topic:"Pre-trial review",q:"What is a pre-trial review (PTR) and when is it held?",a:"A hearing held shortly before a substantial multi-track trial (typically 4–8 weeks before) to ensure the case is ready: confirming evidence, agreeing a trial timetable, and dealing with outstanding issues. Attendance of counsel/solicitors with case knowledge is required (CPR 29.7 and PD 29)."},
+  {part:"CPR 30",topic:"Transfer of proceedings",q:"On what grounds may the court order a transfer to a different court under CPR 30.2?",a:"Having regard to: the financial value; complexity; the parties' locations; whether it would be more convenient to try elsewhere; specialist jurisdictions; and the availability of judges. Consent of parties is relevant but not determinative."},
+  {part:"CPR 31",topic:"Standard disclosure",q:"What documents must be disclosed under standard disclosure under CPR 31.6?",a:"Documents on which a party relies; documents that adversely affect its own case; documents that adversely affect another party's case; and documents that support another party's case. A party must make a reasonable search."},
+  {part:"CPR 31",topic:"Inspection of documents",q:"What right does a party have to inspect disclosed documents under CPR 31.15?",a:"A right to inspect (and take copies of) any document in a disclosure list, subject to privilege, PII or disproportionate cost. The disclosing party must allow inspection within 7 days of a written request."},
+  {part:"CPR 31",topic:"Legal professional privilege",q:"What are the two limbs of legal professional privilege in the context of disclosure?",a:"Legal advice privilege: confidential communications between lawyer and client for the purpose of giving/receiving legal advice. Litigation privilege: confidential communications prepared for the dominant purpose of litigation that was reasonably anticipated (Three Rivers (No 6) [2004] UKHL 48)."},
+  {part:"CPR 31",topic:"Continuing disclosure obligation",q:"Is a party's disclosure obligation ongoing after the initial disclosure exercise?",a:"Yes. Each party must disclose documents that come to its attention after its initial list is served, throughout the proceedings (CPR 31.11). A supplemental list must be served promptly."},
+  {part:"CPR 31",topic:"Train of inquiry documents",q:"Are 'train of inquiry' documents disclosable under standard disclosure?",a:"No. Under CPR 31.6, train of inquiry documents (disclosable under the old Peruvian Guano test) are not required under standard disclosure. Only documents within the four categories of CPR 31.6 need be disclosed."},
+  {part:"CPR 32",topic:"Witness evidence at trial",q:"What is the general rule about how witness evidence is given at trial under CPR 32.2?",a:"Any fact to be proved by witnesses must generally be proved by oral evidence given in public. The court may order otherwise. Hearsay is admissible under the Civil Evidence Act 1995, subject to notice requirements under CPR 33."},
+  {part:"CPR 32",topic:"Witness statements — formal requirements",q:"What formal requirements apply to a witness statement under CPR 32 and PD 32?",a:"Signed by the witness; statement of truth; written in first person; full name and address; numbered paragraphs; exhibit references. It stands as the witness's evidence-in-chief unless the court orders otherwise (CPR 32.4–32.5)."},
+  {part:"CPR 32",topic:"Witness summaries",q:"What is a witness summary under CPR 32.9 and when can it be used?",a:"A substitute for a witness statement where a party is unable to obtain a statement from the witness. It must contain the matters the witness would be asked about in examination-in-chief or what the party believes those matters to be. Court permission is required."},
+  {part:"CPR 33",topic:"Hearsay notice",q:"What notice must be given when relying on hearsay evidence under CPR 33.2?",a:"A notice must be served identifying the evidence, the hearsay maker, and explaining why the maker is not being called. The other party may call the maker for cross-examination (CPR 33.2 and 33.4)."},
+  {part:"CPR 35",topic:"Expert evidence — permission",q:"Is expert evidence automatically admissible in civil proceedings?",a:"No. Expert evidence is restricted to that reasonably required to resolve the proceedings; the court must grant permission before it is adduced. The court controls which issues need expert evidence and the number/discipline of experts (CPR 35.4)."},
+  {part:"CPR 35",topic:"Expert's overriding duty",q:"What is an expert's overriding duty under CPR 35.3?",a:"To help the court on matters within their expertise. This duty overrides any obligation to the instructing or paying party. The expert's report must contain a statement that they are aware of this duty and have complied with it (CPR 35.3 and PD 35)."},
+  {part:"CPR 35",topic:"Single joint expert",q:"When will the court order a single joint expert (SJE) and how does instruction work?",a:"The court may order an SJE on lower-value or less-complex cases, or on issues that do not warrant competing experts (CPR 35.7). Both parties may send written instructions. The SJE reports to the court, not a party."},
+  {part:"CPR 35",topic:"Expert discussions",q:"What is the purpose of a without-prejudice experts' meeting under CPR 35.12?",a:"To narrow issues between experts, identify areas of agreement and disagreement, and produce a joint statement. The joint statement is admissible; the discussions themselves are without prejudice. The court may direct the agenda (CPR 35.12 and PD 35)."},
+  {part:"CPR 35",topic:"Written questions to experts",q:"What are the rules on written questions to experts under CPR 35.6?",a:"A party may put written questions to an expert once, within 28 days of the expert's report, for clarification only. If the expert does not answer, the court may direct that the instructing party cannot rely on that expert's evidence or recover their fees."},
+  {part:"CPR 36",topic:"Part 36 offer — formal requirements",q:"What formal requirements must a Part 36 offer satisfy?",a:"It must: be in writing; state it is a Part 36 offer; specify a relevant period of not less than 21 days; state whether it relates to the whole or part of the claim or a counterclaim; and state whether it takes into account any counterclaim (CPR 36.5)."},
+  {part:"CPR 36",topic:"Claimant's Part 36 — costs consequences",q:"What are the costs consequences if a defendant fails to beat a claimant's Part 36 offer at trial?",a:"Unless unjust, the court must order: (i) interest at up to 10% above base rate on the sum awarded from expiry of the relevant period; (ii) indemnity costs from expiry of the relevant period; (iii) interest on those costs at up to 10%; and (iv) an additional amount up to £75,000 (CPR 36.17(4))."},
+  {part:"CPR 36",topic:"Defendant's Part 36 — costs consequences",q:"What are the costs consequences if a claimant fails to beat a defendant's Part 36 offer at trial?",a:"Unless unjust, the claimant must pay the defendant's costs from expiry of the relevant period (CPR 36.17(3)). The claimant retains its costs on the standard basis up to expiry of the relevant period."},
+  {part:"CPR 36",topic:"Acceptance within relevant period",q:"What happens when a Part 36 offer is accepted within the relevant period?",a:"The claim is stayed on acceptance. The agreed sum must be paid within 14 days. The claimant is entitled to costs on the standard basis up to the date of notice of acceptance (CPR 36.13). If the sum is not paid, the claimant may enter judgment."},
+  {part:"CPR 36",topic:"Late acceptance",q:"What are the costs consequences of late acceptance of a Part 36 offer?",a:"If a defendant's offer is accepted late, the claimant is liable for the defendant's costs from expiry of the relevant period to the date of acceptance, unless the court orders otherwise (CPR 36.13(4)). If a claimant's offer is accepted late, costs are in the court's discretion."},
+  {part:"CPR 36",topic:"Offers less than 21 days before trial",q:"What special rule applies to Part 36 offers made less than 21 days before trial?",a:"The full automatic costs consequences under CPR 36.17 do not apply — the court has a discretion having regard to all the circumstances. The offer must still satisfy the formal requirements of CPR 36.5 to be a valid Part 36 offer (CPR 36.3(g))."},
+  {part:"CPR 38",topic:"Discontinuance — without permission",q:"When may a claimant discontinue a claim without the court's permission?",a:"At any time, by filing and serving a notice of discontinuance (N279), unless: (i) the claimant has obtained an interim injunction; (ii) any party has given an undertaking to the court; or (iii) the court has granted a stay on terms (CPR 38.2)."},
+  {part:"CPR 38",topic:"Costs on discontinuance",q:"What is the default costs consequence of discontinuance?",a:"The discontinuing claimant is liable for the defendant's costs up to the date the notice of discontinuance takes effect, unless the court orders otherwise (CPR 38.6)."},
+  {part:"CPR 38",topic:"Effect on future proceedings",q:"Can a claimant who discontinues bring a second claim on the same facts?",a:"Only with the court's permission if the same defendant was a party in the discontinued claim (CPR 38.7). The court will consider whether granting permission would be an abuse of process."},
+  {part:"CPR 39",topic:"Hearings in public",q:"What is the general rule about hearings in civil proceedings, and when may a hearing be in private?",a:"Hearings are generally in public (CPR 39.2). The court may sit in private where: publicity would defeat the purpose; national security; confidential information; a child or protected party; or the interests of justice require it. Judgment must ordinarily still be given in public."},
+  {part:"CPR 39",topic:"Non-attendance at trial",q:"What powers does the court have when a party fails to attend trial under CPR 39.3?",a:"If claimant absent: court may strike out. If defendant absent: court may proceed and give judgment. Court may also adjourn. A party may apply to set aside a judgment given in their absence, provided they acted promptly, had a good reason, and have a reasonable prospect of success."},
+  {part:"CPR 40",topic:"When judgment takes effect",q:"When does a judgment or order take effect under CPR 40.7?",a:"From the date it is given or made, unless the court specifies a different date. Time for appeal runs from the date judgment is given, even if the order is drawn up later."},
+  {part:"CPR 40",topic:"Consent orders",q:"What is required for a consent order to be binding, and what are its limits?",a:"It must be drawn up, signed by the parties or their legal representatives, and sealed by the court (CPR 40.6). The court may refuse if a party is under a disability, or the terms are contrary to law or public policy."},
+  {part:"CPR 40",topic:"Tomlin orders",q:"What is a Tomlin order?",a:"A consent order staying proceedings on terms set out in a schedule to the order. The schedule can contain terms beyond what the court could order (e.g. confidentiality). Either party may apply to lift the stay to enforce the scheduled terms (PD 40B and CPR 40.6)."},
+  {part:"CPR 40",topic:"Interest on judgments",q:"At what rate does interest accrue on judgment debts?",a:"At 8% per annum under the Judgment Debts (Rate of Interest) Order 1993 for High Court judgments (and applicable County Court judgments). Interest runs from the date of judgment (Administration of Justice Act 1970, s.17)."},
+  {part:"CPR 44",topic:"General rule as to costs",q:"What is the general rule about costs under CPR 44.2?",a:"The unsuccessful party pays the costs of the successful party (CPR 44.2(2)(a)), subject to the court's broad discretion. The court considers conduct, partial success, any admissible Part 36 offers, and whether it was reasonable to pursue particular allegations (CPR 44.2(4))."},
+  {part:"CPR 44",topic:"Standard vs indemnity basis",q:"What is the difference between the standard and indemnity basis for costs assessment?",a:"Standard basis: costs must be proportionate; doubts resolved in favour of the paying party (CPR 44.3(2)). Indemnity basis: no proportionality requirement; doubts resolved in favour of the receiving party (CPR 44.3(3)). Indemnity costs are typically a mark of disapproval of the paying party's conduct."},
+  {part:"CPR 44",topic:"QOCS",q:"What is qualified one-way costs shifting (QOCS) and when does it apply?",a:"QOCS applies to personal injury and clinical negligence claims (CPR 44.13). An unsuccessful claimant generally cannot be ordered to pay the defendant's costs. Exceptions: fundamental dishonesty; abuse of process; or damages recovered (allowing set-off) (CPR 44.14–44.16)."},
+  {part:"CPR 44",topic:"Wasted costs orders",q:"What is a wasted costs order and against whom may it be made?",a:"An order under s.51(6) Senior Courts Act 1981 (CPR 46.8) requiring a legal representative to pay costs personally where they acted improperly, unreasonably or negligently causing wasted costs. The representative must be given a reasonable opportunity to make representations."},
+  {part:"CPR 44",topic:"Costs against non-parties",q:"Can the court make a costs order against a non-party?",a:"Yes, under s.51 Senior Courts Act 1981 (CPR 46.2). The court has a broad discretion. A non-party who funds litigation and stands to benefit, or who is the real party behind a nominal claimant, may be ordered to pay costs (Symphony Group plc v Hodgson [1994])."},
+];
+
+const PARTS = [...new Set(ALL_CARDS.map(c => c.part))];
+const partFilter = document.getElementById('part-filter');
+PARTS.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; partFilter.appendChild(o); });
+
+let deck = [], cardModes = [], idx = 0, correct = 0, wrong = 0, flipped = false, mode = 'rule';
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function buildDeck() {
+  const sel = partFilter.value;
+  const base = sel === 'all' ? ALL_CARDS : ALL_CARDS.filter(c => c.part === sel);
+  deck = shuffle(base);
+  cardModes = deck.map(() => mode === 'mixed' ? (Math.random() > 0.5 ? 'rule' : 'cpr') : mode);
+  idx = 0; correct = 0; wrong = 0; flipped = false;
+  document.getElementById('done-screen').style.display = 'none';
+  document.getElementById('card-wrap').style.display = 'block';
+  document.getElementById('result-row').style.display = 'none';
+  renderCard(); updateStats();
+}
+
+function renderCard() {
+  if (idx >= deck.length) { showDone(); return; }
+  const c = deck[idx], cm = cardModes[idx];
+  document.getElementById('card-inner').classList.remove('flipped');
+  flipped = false;
+  document.getElementById('result-row').style.display = 'none';
+  if (cm === 'rule') {
+    document.getElementById('front-tag').textContent = c.part + ' — ' + c.topic;
+    document.getElementById('front-content').textContent = c.q;
+    document.getElementById('back-tag').textContent = c.part + ' — ' + c.topic;
+    document.getElementById('back-content').innerHTML = '<p>' + c.a + '</p>';
+  } else {
+    document.getElementById('front-tag').textContent = 'Which CPR Part and rule?';
+    document.getElementById('front-content').textContent = c.a;
+    document.getElementById('back-tag').textContent = 'Answer';
+    document.getElementById('back-content').innerHTML =
+      '<div class="cpr-ref">' + c.part + '</div>' +
+      '<div class="cpr-topic">' + c.topic + '</div>' +
+      '<div class="cpr-question">' + c.q + '</div>';
+  }
+}
+
+function updateStats() {
+  const total = deck.length, pos = Math.min(idx + 1, total);
+  document.getElementById('stat-pos').textContent = 'Card ' + pos + ' of ' + total;
+  document.getElementById('stat-correct').textContent = correct + ' ✓';
+  document.getElementById('stat-wrong').textContent = wrong + ' ✗';
+  document.getElementById('progress-fill').style.width = (total > 0 ? (idx / total) * 100 : 0) + '%';
+}
+
+function showDone() {
+  document.getElementById('card-wrap').style.display = 'none';
+  document.getElementById('result-row').style.display = 'none';
+  const pct = deck.length > 0 ? Math.round((correct / deck.length) * 100) : 0;
+  document.getElementById('done-pct').textContent = pct + '%';
+  document.getElementById('done-msg').textContent = correct + ' correct out of ' + deck.length + '. ' + (pct >= 80 ? 'Strong performance.' : pct >= 60 ? 'Good foundation — worth another pass.' : 'Keep practising.');
+  document.getElementById('done-screen').style.display = 'flex';
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+document.getElementById('card-wrap').addEventListener('click', () => {
+  if (idx >= deck.length) return;
+  flipped = !flipped;
+  document.getElementById('card-inner').classList.toggle('flipped', flipped);
+  if (flipped) document.getElementById('result-row').style.display = 'flex';
+});
+
+document.getElementById('btn-correct').addEventListener('click', e => { e.stopPropagation(); correct++; idx++; updateStats(); renderCard(); });
+document.getElementById('btn-wrong').addEventListener('click', e => { e.stopPropagation(); wrong++; idx++; updateStats(); renderCard(); });
+document.getElementById('shuffle-btn').addEventListener('click', () => buildDeck());
+document.getElementById('done-restart').addEventListener('click', () => buildDeck());
+partFilter.addEventListener('change', () => buildDeck());
+
+['mode-rule','mode-cpr','mode-mixed'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    mode = id.replace('mode-','');
+    buildDeck();
+  });
+});
+
+// Service worker registration for offline
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+buildDeck();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#1a1814"/>
+  <rect x="100" y="80" width="312" height="352" rx="16" fill="none" stroke="#b8860b" stroke-width="6"/>
+  <rect x="116" y="96" width="312" height="352" rx="16" fill="#242018"/>
+  <rect x="132" y="112" width="312" height="352" rx="16" fill="#2c2820"/>
+  <text x="256" y="310" font-family="Georgia, serif" font-size="180" font-weight="400" fill="#b8860b" text-anchor="middle" dominant-baseline="middle">§</text>
+  <text x="256" y="430" font-family="Georgia, serif" font-size="38" fill="#a89880" text-anchor="middle" letter-spacing="6">CPR</text>
+</svg>
